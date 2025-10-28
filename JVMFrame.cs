@@ -109,12 +109,49 @@ namespace EvilJVM
             return jvmObj;
         }
 
-        public JVMType Exec()
+        public virtual JVMType Exec()
         {
             while (true)
             {
                 byte opcode = code[pc];
 
+                if (InstructionHandler.functions.TryGetValue(opcode, out Func<JVMFrame, JVMType>? fn))
+                {
+                    JVMType ret = fn.Invoke(this);
+                    if (ret.tag != JVMTypeTag.NO_RETURN)
+                    {
+                        return ret;
+                    }
+                }
+                else
+                {
+                    throw new NotImplementedException($"Unhandled Opcode: {opcode}");
+                }
+                pc++;
+            }
+        }
+
+        public override string ToString() 
+        {
+            return $"{methodName}()";
+        }
+    }
+    
+    // debug variant
+    class JVMFrameDebug : JVMFrame
+    {
+        public JVMFrameDebug(ClassFile classFile, string methodName, params object[] args)
+            : base(classFile, methodName, args)
+        {
+        }
+
+        public override JVMType Exec()
+        {
+            while (true)
+            {
+                byte opcode = code[pc];
+
+                // debug output
                 Console.Write($"Opcode: {opcode}\t");
                 Console.Write("Stack: [ ");
                 foreach (JVMType val in stack)
@@ -138,11 +175,5 @@ namespace EvilJVM
                 pc++;
             }
         }
-
-        public override string ToString()
-        {
-            return $"{methodName}()";
-        }
     }
-
 }
