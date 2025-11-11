@@ -193,5 +193,9 @@ namespace EvilJVM
             }
             return "";
         }
+
+        override public string ToString() {
+            return name;
+        }
     }
 }

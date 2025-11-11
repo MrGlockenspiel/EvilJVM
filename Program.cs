@@ -7,6 +7,10 @@
             JVM jvm = new();
             jvm.LoadClassFile("Test.class");
 
+            foreach (var cls in jvm.GetLoadedClasses()) {
+                Console.WriteLine(cls);
+            }
+
             JVMType result = jvm.Call("Test.arrayTest");
             Console.WriteLine(result);
 

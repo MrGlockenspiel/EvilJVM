@@ -14,7 +14,7 @@ namespace EvilJVM
             callStack = new Stack<JVMFrame>();
             frameFactory = debug ? new DebugJVMFrameFactory() : new DefaultJVMFrameFactory();
         }
-        
+
         private ClassFile? GetClassFile(string name)
         {
             return loadedClasses.FirstOrDefault(c => c.name.Equals(name));
@@ -60,6 +60,13 @@ namespace EvilJVM
             foreach (JVMFrame frame in callStack)
             {
                 Console.WriteLine(frame);
+            }
+        }
+
+        public IEnumerable<ClassFile> GetLoadedClasses()
+        {
+            foreach (ClassFile cls in loadedClasses) {
+                yield return cls;
             }
         }
     }
